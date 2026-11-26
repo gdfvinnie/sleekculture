@@ -11,6 +11,7 @@
 # Build artifact (regenerate with scripts/ + SETUP.md instructions)
 sleekculture-deploy.zip
 sleekculture-portable.zip
+sleekculture-static.zip
 
 # Python
 __pycache__/
@@ -29,3 +30,6 @@ legacy/dist/
 
 # Logs
 *.log
+
+# Hosting.com deployment package (generated, contains the clean DB)
+sleekculture-hostingcom.zip

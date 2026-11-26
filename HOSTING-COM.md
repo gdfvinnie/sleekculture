@@ -58,31 +58,60 @@ step.
 
 ## 3. What to upload
 
-Upload to a folder **outside** `public_html`, e.g. `/home/USERNAME/sleekculture`:
+### 3a. Ready-made package
+
+`sleekculture-hostingcom.zip` (repo root) is built for exactly this host. It already
+contains the compiled storefront, the Flask backend, a **clean** database holding
+the 16 current products plus your store settings, and the 16 product photos. It
+contains **no** admin account, customers, orders, newsletter addresses, `.env`,
+passwords or API keys — the admin is created on first boot from your `.env`.
+
+Upload it to your home directory (not into `public_html`) and extract there:
 
 ```
-sleekculture/
-├── passenger_wsgi.py      (included in the repo — keep it at this level)
-├── backend/               whole folder
-├── frontend/dist/         the build you just made
-├── data/                  ONLY if you are carrying over existing products/orders
-├── .env                   you create this on the server (see step 5)
-└── frontend/              the rest of frontend/ is optional; dist is what runs
+/home/USERNAME/
+├── public_html/              ← stays EMPTY (delete any default index.html)
+├── virtualenv/               ← created by cPanel
+└── sleekculture/             ← the zip extracts to this folder
+    ├── passenger_wsgi.py     ← Passenger entrypoint (callable: application)
+    ├── backend/              ← Flask API + requirements.txt
+    ├── frontend/dist/        ← index.html, assets/, media/ (served by Flask)
+    ├── data/                 ← sleekculture.db + uploads/ (whole datastore)
+    ├── .env.example          ← copy to .env and fill in (never upload .env)
+    ├── HOSTING-COM.md        ← this guide
+    └── README-DEPLOY.txt
 ```
 
-Do **not** put the app inside `public_html`: Python source, the `.env` file and
-the SQLite database would then be downloadable by anyone.
-
-Easiest upload path: cPanel → **File Manager** → create `sleekculture` → upload a
-zip of the project → **Extract**. `sleekculture-portable.zip` from the repo root
-is already shaped for this (it excludes `node_modules`, `.venv`, `data/`,
-secrets and build output — add your own `frontend/dist` folder afterwards).
+cPanel → **File Manager** → open `/home/USERNAME` → **Upload** the zip → right-click
+→ **Extract** → delete the zip afterwards.
 
 If Hosting.com has enabled SSH for your account, `scp` is faster:
 
 ```bash
-scp -r sleekculture/ USER@your-server:/home/USER/sleekculture
+scp sleekculture-hostingcom.zip USER@your-server:/home/USER/
+ssh USER@your-server 'cd ~ && unzip sleekculture-hostingcom.zip'
 ```
+
+### 3b. What goes where
+
+| Path | Where it lives | Never put it in |
+| --- | --- | --- |
+| `passenger_wsgi.py` | `/home/USER/sleekculture/` | `public_html` |
+| `backend/` | `/home/USER/sleekculture/backend/` | `public_html` |
+| `frontend/dist/` | `/home/USER/sleekculture/frontend/dist/` | `public_html` |
+| `data/` (DB + photos) | `/home/USER/sleekculture/data/` | `public_html` |
+| `.env` | `/home/USER/sleekculture/.env` | anywhere public / git |
+| `public_html/` | leave empty; Passenger serves the app | — |
+
+**Why nothing in `public_html`:** the database, uploads and `.env` would be
+world-readable, and Passenger needs the application root outside the docroot.
+Flask serves `frontend/dist` itself, so the docroot has nothing to do.
+
+### 3c. Rebooting an existing site (keeping data)
+
+Skip the packaged `data/` and upload your own `data/` folder instead (from the
+repo root, or a cPanel backup) — it holds products, orders, customers and image
+uploads. Never mix an old DB with a newer schema without a backup first.
 
 ---
 
@@ -156,10 +185,15 @@ Make sure the app can write to `data/`:
 mkdir -p ~/sleekculture/data/uploads && chmod 755 ~/sleekculture/data ~/sleekculture/data/uploads
 ```
 
-On first request the app creates `data/sleekculture.db` and seeds the product
-catalog from `backend/fallback_products.json`, so an empty `data/` still gives
-you a working store. Copy an existing `data/` over only to keep real orders and
-uploads.
+The packaged `data/sleekculture.db` already holds your 16 products, so the first
+request just starts the app — no demo catalogue is seeded. If you deploy with an
+**empty** `data/` instead (e.g. you deleted it), the app creates the schema and
+seeds `backend/fallback_products.json` so the store still works; that fallback is
+older demo content, so upload the packaged `data/` for the real catalogue.
+
+Your admin account does not exist yet — it is created once, on the first boot,
+from `ADMIN_EMAIL` / `ADMIN_PASSWORD`. That is why those two values must be set
+before you visit the site, and why no password ever ships inside the zip.
 
 ---
 
