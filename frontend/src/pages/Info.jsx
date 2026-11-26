@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
  * over $150, $25 standard, 3–7 business days, 30-day returns).
  */
 
-const SUPPORT_EMAIL = "jnrvinnie@gmail.com";
+const SUPPORT_EMAIL = "sleekculture.ng@gmail.com";
 
 const PAGES = {
   shipping: {
@@ -70,7 +70,7 @@ const PAGES = {
         heading: "BETWEEN TWO SIZES?",
         body: [
           "Hoodies and tees are cut generously — if you prefer a closer fit, take the smaller size. If you're layering, take the larger one.",
-          "Caps are one size and adjust at the back.",
+          "Hats are one size and adjust at the back.",
         ],
       },
       {

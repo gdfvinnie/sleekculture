@@ -7,7 +7,7 @@ import { CountrySelector } from "@/components/CountrySelector";
 import { DropletIcon } from "@/components/Navbar";
 import { cn } from "@/lib/utils";
 const COLLECTION_ITEMS = ["Sleek Tee", "Sleek Tank Tee", "Sleek Hoodies"];
-const ACCESSORY_ITEMS = [{ to: "/accessories", label: "Caps" }];
+const ACCESSORY_ITEMS = [{ to: "/accessories", label: "Sleek Hat" }];
 const MAIN_LINKS = [
   { to: "/foundation", label: "SLEEK FOUNDATION" },
   { to: "/contact", label: "CONTACT" }
@@ -96,7 +96,7 @@ export function Sidebar({ open, onOpenChange }) {
     onClick={() => onOpenChange(false)}
     className="group inline-flex items-center gap-3 py-2.5 pl-9 text-muted-foreground transition-colors hover:text-foreground"
   ><DropletIcon className="h-3.5 w-3.5 shrink-0 transition-colors duration-300 group-hover:text-accent" /><span className="text-sm font-semibold uppercase tracking-[0.2em]">{item}</span></Link></li>)}</motion.ul>}</AnimatePresence></motion.div>{
-    /* 02 — Accessories (expandable, caps live here) */
+    /* 02 — Accessories (expandable, hats live here) */
   }<motion.div
     variants={{
       closed: { opacity: 0, x: -24 },
@@ -151,7 +151,7 @@ export function Sidebar({ open, onOpenChange }) {
               </p><CountrySelector /><div className="mt-5 flex items-center justify-between"><p className="font-body text-[11px] uppercase tracking-[0.25em] text-muted-foreground">
                   Lagos → Worldwide
                 </p><a
-    href="https://www.instagram.com/sleekculture"
+    href="https://www.instagram.com/sleeksperm"
     target="_blank"
     rel="noreferrer"
     aria-label="sleekculture on Instagram"

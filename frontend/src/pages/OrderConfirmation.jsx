@@ -137,12 +137,12 @@ export default function OrderConfirmation() {
                   <span className="font-semibold text-foreground">{formatPrice(order.total)}</span> by
                   transfer, contact us at{" "}
                   <a
-                    href={`mailto:${config?.supportEmail || "jnrvinnie@gmail.com"}?subject=${encodeURIComponent(
+                    href={`mailto:${config?.supportEmail || "sleekculture.ng@gmail.com"}?subject=${encodeURIComponent(
                       `Bank transfer for order ${order.orderNumber}`
                     )}`}
                     className="font-semibold text-foreground underline underline-offset-4"
                   >
-                    {config?.supportEmail || "jnrvinnie@gmail.com"}
+                    {config?.supportEmail || "sleekculture.ng@gmail.com"}
                   </a>{" "}
                   with order number{" "}
                   <span className="font-semibold text-foreground">{order.orderNumber}</span> and we
@@ -225,12 +225,12 @@ export default function OrderConfirmation() {
           <p className="mt-8 text-center text-xs text-muted-foreground">
             Questions about your order? Reach us on Instagram{" "}
             <a
-              href="https://www.instagram.com/sleekculture"
+              href="https://www.instagram.com/sleeksperm"
               target="_blank"
               rel="noreferrer"
               className="underline underline-offset-4 hover:text-foreground"
             >
-              @sleekculture
+              @sleeksperm
             </a>
             .
           </p>

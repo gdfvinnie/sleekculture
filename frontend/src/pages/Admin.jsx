@@ -59,7 +59,7 @@ const SUBCATEGORIES = [
   "Tank Tops",
   "Hoodies",
   "Shorts",
-  "Caps"
+  "Sleek Hat"
 ];
 
 const NAV_SECTIONS = [
@@ -830,7 +830,7 @@ function ProductForm({ editingId, onSaved, onCancel }) {
       <div className="sm:col-span-2"><Label htmlFor="p-name">Product name *</Label><Input id="p-name" required minLength={2} value={form.name} onChange={(e) => set("name", e.target.value)} className="mt-1.5" /></div>
       <div><Label htmlFor="p-price">Price *</Label><Input id="p-price" required type="number" min="0" step="0.01" value={form.price} onChange={(e) => set("price", e.target.value)} className="mt-1.5" /></div>
       <div><Label htmlFor="p-original">Original price (for sale badge)</Label><Input id="p-original" type="number" min="0" step="0.01" value={form.originalPrice} onChange={(e) => set("originalPrice", e.target.value)} className="mt-1.5" /></div>
-      <div><Label>Category</Label><Select value={form.category} onValueChange={(v) => set("category", v)}><SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger><SelectContent>{CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select></div>
+      <div><Label>Category</Label><Select value={form.category} onValueChange={(v) => set("category", v)}><SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger><SelectContent>{CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c === "Accessories" ? "Sleek Hat" : c}</SelectItem>)}</SelectContent></Select></div>
       <div><Label>Subcategory</Label><Select value={form.subcategory} onValueChange={(v) => set("subcategory", v)}><SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger><SelectContent>{SUBCATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select></div>
       <div><Label htmlFor="p-qty">Quantity</Label><Input id="p-qty" type="number" min="0" value={form.quantity} onChange={(e) => set("quantity", e.target.value)} className="mt-1.5" /></div>
       <div className="flex items-end gap-3 pb-1"><Switch id="p-stock" checked={form.inStock} onCheckedChange={(v) => set("inStock", v)} /><Label htmlFor="p-stock">{form.inStock ? "In Stock" : "Out of Stock"}</Label></div>

@@ -136,7 +136,7 @@ SCHEMA = """
 
 DEFAULT_SETTINGS = {
     "storeName": "sleekculture",
-    "supportEmail": "jnrvinnie@gmail.com",
+    "supportEmail": "sleekculture.ng@gmail.com",
     "supportPhone": "+234 8169282171",
     "freeShippingThreshold": 150,
     "shippingFee": 25,

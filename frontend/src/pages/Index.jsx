@@ -33,7 +33,7 @@ const CATEGORIES = [
     to: "/shop?subcategory=Tank Tops"
   },
   {
-    title: "ACCESSORIES",
+    title: "SLEEK HAT",
     cat: "Accessories",
     to: "/accessories"
   }
@@ -66,9 +66,10 @@ export default function Index() {
     className="group relative hidden aspect-[3/4] items-center justify-center border border-border bg-background transition-colors hover:bg-card md:flex"
   ><span className="inline-flex items-center gap-2 font-display text-sm tracking-[0.25em]">
                 THE COLLECTION <ArrowUpRight className="h-4 w-4" /></span></Link></div>}</section>{
-    /* Category showcases — exactly 4 cards each */
+    /* Category showcases — every product in the category, four per row, so
+       anything added in the admin panel shows up here automatically. */
   }{CATEGORIES.map(({ title, cat, to }, sectionIdx) => {
-    const items = products.filter((p) => p.category === cat).slice(0, 4);
+    const items = products.filter((p) => p.category === cat);
     if (items.length === 0) return null;
     return <section key={cat} className={sectionIdx % 2 === 1 ? "bg-secondary/50" : ""}><div className="px-4 py-14 sm:px-6 sm:py-20 lg:px-10"><motion.div
       {...fadeUp}
@@ -88,7 +89,7 @@ export default function Index() {
               PLAIN, BUT NEVER BASIC
             </h2><p className="mt-5 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base sm:text-foreground">
             The sleekculture line is a collection of plain,
-            premium building blocks — hoodies, tees, tanks, and caps
+            premium building blocks — hoodies, tees, tanks, and hats
             in washed black, stone grey, bone, sand, and optic white. No
             graphics, no shouting.
               Heavyweight fabrics, considered silhouettes, and one consistent

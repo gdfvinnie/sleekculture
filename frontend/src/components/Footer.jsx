@@ -1,13 +1,13 @@
 "use strict";
 import { Link } from "react-router-dom";
 import { Instagram, Mail, Phone } from "lucide-react";
-const INSTAGRAM_URL = "https://www.instagram.com/sleekculture";
+const INSTAGRAM_URL = "https://www.instagram.com/sleeksperm";
 const SHOP_LINKS = [
   { to: "/new-arrivals", label: "New Arrivals" },
   { to: "/shop", label: "Shop All" },
   { to: "/shop?subcategory=T-Shirts", label: "T-Shirts" },
   { to: "/shop?subcategory=Hoodies", label: "Hoodies" },
-  { to: "/shop?category=Accessories", label: "Accessories" }
+  { to: "/shop?category=Accessories", label: "Sleek Hat" }
 ];
 const INFO_LINKS = [
   { to: "/foundation", label: "Sleek Foundation" },
@@ -46,10 +46,10 @@ export function Footer() {
   >{l.label}</Link></li>)}</ul></div>{
     /* Contact */
   }<div><p className="font-display text-base tracking-widest">CONTACT</p><ul className="mt-4 space-y-2.5 text-sm text-muted-foreground"><li className="flex items-center gap-2"><Mail className="h-4 w-4 shrink-0" /><a
-    href="mailto:jnrvinnie@gmail.com"
+    href="mailto:sleekculture.ng@gmail.com"
     className="break-all transition-colors hover:text-foreground"
   >
-                jnrvinnie@gmail.com
+                sleekculture.ng@gmail.com
               </a></li><li className="flex items-center gap-2"><Phone className="h-4 w-4 shrink-0" /><a
     href="tel:+2348169282171"
     className="transition-colors hover:text-foreground"
@@ -61,7 +61,7 @@ export function Footer() {
     rel="noreferrer"
     className="transition-colors hover:text-foreground"
   >
-                @sleekculture
+                @sleeksperm
               </a></li></ul></div></div><div className="border-t border-border"><div className="flex flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-muted-foreground sm:flex-row sm:px-6 lg:px-10"><p>© {(/* @__PURE__ */ new Date()).getFullYear()} SLEEKCULTURE. Lagos → Worldwide.</p><div className="flex gap-6"><Link to="/privacy" className="transition-colors hover:text-foreground">
               Privacy Policy
             </Link><Link to="/terms" className="transition-colors hover:text-foreground">

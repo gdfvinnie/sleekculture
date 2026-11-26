@@ -22,7 +22,11 @@ const SUBCATEGORY_ALIASES = {
   "T-shirts": "T-Shirts",
   "t-shirts": "T-Shirts",
   Shirts: "Shirts",
-  Caps: "Caps"
+  Caps: "Accessories",
+  Hat: "Accessories",
+  Hats: "Accessories",
+  "Sleek Hat": "Accessories",
+  "Sleek Hats": "Accessories"
 };
 export default function Shop({ fixedCategory, fixedLabel }) {
   const { data: products = [], isLoading } = useProducts();

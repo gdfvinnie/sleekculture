@@ -116,11 +116,11 @@ export default function Foundation() {
     className="inline-flex h-12 items-center gap-2 bg-foreground px-8 font-display text-sm tracking-[0.2em] text-background transition-colors hover:bg-accent"
   >
                 SHOP THE COLLECTION <ArrowUpRight className="h-4 w-4" /></a><a
-    href="https://www.instagram.com/sleekculture"
+    href="https://www.instagram.com/sleeksperm"
     target="_blank"
     rel="noreferrer"
     className="inline-flex h-12 items-center gap-2 border border-border px-8 font-display text-sm tracking-[0.2em] transition-colors hover:border-foreground"
   >
-                @SLEEKCULTURE
+                @SLEEKSPERM
               </a></div></motion.div></section></main><Newsletter /><Footer /></div>;
 }

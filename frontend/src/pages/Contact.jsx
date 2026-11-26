@@ -11,9 +11,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
-const EMAIL = "jnrvinnie@gmail.com";
+const EMAIL = "sleekculture.ng@gmail.com";
 const PHONE = "+234 8169282171";
-const INSTAGRAM_URL = "https://www.instagram.com/sleekculture";
+const INSTAGRAM_URL = "https://www.instagram.com/sleeksperm";
 const fadeUp = {
   initial: { opacity: 0, y: 28 },
   whileInView: { opacity: 1, y: 0 },
@@ -36,7 +36,7 @@ const CHANNELS = [
   {
     icon: Instagram,
     label: "INSTAGRAM",
-    value: "@sleekculture",
+    value: "@sleeksperm",
     href: INSTAGRAM_URL
   }
 ];
