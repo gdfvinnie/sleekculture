@@ -78,7 +78,7 @@ Upload it to your home directory (not into `public_html`) and extract there:
     ├── frontend/dist/        ← index.html, assets/, media/ (served by Flask)
     ├── data/                 ← sleekculture.db + uploads/ (whole datastore)
     ├── .env.example          ← copy to .env and fill in (never upload .env)
-    ├── HOSTING-COM.md        ← this guide
+    ├── DEPLOYMENT_GUIDE.md   ← this guide
     └── README-DEPLOY.txt
 ```
 
@@ -186,10 +186,12 @@ mkdir -p ~/sleekculture/data/uploads && chmod 755 ~/sleekculture/data ~/sleekcul
 ```
 
 The packaged `data/sleekculture.db` already holds your 16 products, so the first
-request just starts the app — no demo catalogue is seeded. If you deploy with an
+request just starts the app — no catalogue is seeded. If you deploy with an
 **empty** `data/` instead (e.g. you deleted it), the app creates the schema and
-seeds `backend/fallback_products.json` so the store still works; that fallback is
-older demo content, so upload the packaged `data/` for the real catalogue.
+seeds `backend/fallback_products.json`, which carries the same 16 products and
+stores the same photos into `data/uploads`, so the store looks correct either
+way. The packaged `data/` is still preferable because it also holds your store
+settings.
 
 Your admin account does not exist yet — it is created once, on the first boot,
 from `ADMIN_EMAIL` / `ADMIN_PASSWORD`. That is why those two values must be set

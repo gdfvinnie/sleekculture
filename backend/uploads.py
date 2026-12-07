@@ -15,7 +15,7 @@ import time
 from flask import Blueprint, jsonify, request, send_from_directory
 
 from admin_auth import require_admin
-from database import UPLOADS_DIR
+from database import PROJECT_ROOT, UPLOADS_DIR
 
 uploads_bp = Blueprint("uploads", __name__)
 
@@ -74,6 +74,16 @@ def serve_media(filename):
 
     full_path = os.path.join(UPLOADS_DIR, safe_name)
     if not os.path.isfile(full_path):
+        # Catalog photos shipped with the build live in frontend/dist/media
+        # (copied from frontend/public/media). They keep working on a fresh
+        # deploy where the data volume holds no uploads yet.
+        bundled = os.path.join(PROJECT_ROOT, "frontend", "dist", "media")
+        if os.path.isfile(os.path.join(bundled, safe_name)):
+            response = send_from_directory(
+                bundled, safe_name, conditional=True, max_age=2592000
+            )
+            response.headers["Cache-Control"] = "public, max-age=2592000, immutable"
+            return response
         return jsonify({"error": "Not found."}), 404
 
     response = send_from_directory(

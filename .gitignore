@@ -13,6 +13,9 @@ sleekculture-deploy.zip
 sleekculture-portable.zip
 sleekculture-static.zip
 
+# Staging area used while assembling deploy packages
+.deploy/
+
 # Python
 __pycache__/
 *.pyc
