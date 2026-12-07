@@ -25,9 +25,13 @@ export function AuthProvider({ children }) {
   const bootstrapped = useRef(false);
   const scheduleRefresh = useCallback((maxAgeSeconds) => {
     if (refreshTimer.current) clearTimeout(refreshTimer.current);
-    const delay = Math.max(
-      6e4,
-      Math.floor(maxAgeSeconds * 0.85) * 1e3
+    // Browsers cap setTimeout at 2^31-1 ms (~24.8 days) and fire anything
+    // longer *immediately* — a 30-day session delay would otherwise re-run
+    // refresh() in a tight loop and hammer /api/account/me forever.
+    const MAX_TIMEOUT = 2147483647;
+    const delay = Math.min(
+      MAX_TIMEOUT,
+      Math.max(6e4, Math.floor(maxAgeSeconds * 0.85) * 1e3)
     );
     refreshTimer.current = setTimeout(refresh, delay);
   }, []);

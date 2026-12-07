@@ -190,8 +190,8 @@ export default function Checkout() {
           </p>
           <h1 className="font-display text-4xl tracking-wide sm:text-5xl">SECURE CHECKOUT</h1>
         </div>
-        <div className="grid gap-10 lg:grid-cols-[1fr_420px]">
-          <form id="checkout-form" onSubmit={submit} noValidate>
+        <div className="grid min-w-0 gap-10 lg:grid-cols-[1fr_420px]">
+          <form id="checkout-form" className="min-w-0" onSubmit={submit} noValidate>
             <div className="border border-border p-6">
               <h2 className="font-display text-xl tracking-widest">SHIPPING DETAILS</h2>
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
