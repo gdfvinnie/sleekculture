@@ -22,7 +22,7 @@
     "isNew": false,
     "isTrending": true,
     "inStock": true,
-    "quantity": 58
+    "quantity": 52
   },
   {
     "name": "sleekculture Hoodie — Green",
@@ -47,7 +47,7 @@
     "isNew": true,
     "isTrending": false,
     "inStock": true,
-    "quantity": 47
+    "quantity": 45
   },
   {
     "name": "sleekculture Tee — Jet Black",
@@ -72,7 +72,7 @@
     "isNew": false,
     "isTrending": false,
     "inStock": true,
-    "quantity": 132
+    "quantity": 125
   },
   {
     "name": "sleekculture Tee — Sand",
@@ -171,7 +171,7 @@
   },
   {
     "name": "sleekculture Tank — Jet Black",
-    "price": 75.0,
+    "price": 50.0,
     "category": "Tank Tops",
     "subcategory": "Jersey",
     "sizes": [
@@ -291,7 +291,7 @@
     "isNew": false,
     "isTrending": false,
     "inStock": true,
-    "quantity": 88
+    "quantity": 86
   },
   {
     "name": "sleekculture Tank — Sand",
@@ -386,5 +386,393 @@
     "isTrending": false,
     "inStock": true,
     "quantity": 78
+  },
+  {
+    "name": "sleekculture Tee — Bone",
+    "price": 58.0,
+    "category": "T-Shirts",
+    "subcategory": "Jersey",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      "Bone"
+    ],
+    "images": [
+      "/api/media/1795719400738-22018a6d9f9a0971.jpg"
+    ],
+    "description": "The heavyweight cotton tee in bone. Garment-washed for a soft hand from the first wear, boxy through the body with a clean neckline. A warm neutral that reads softer than white and pairs with everything.",
+    "rating": 0.0,
+    "reviews": 0,
+    "isNew": true,
+    "isTrending": false,
+    "inStock": true,
+    "quantity": 45
+  },
+  {
+    "name": "sleekculture Tee — Washed Olive",
+    "price": 52.0,
+    "category": "T-Shirts",
+    "subcategory": "Jersey",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      "Washed Olive"
+    ],
+    "images": [
+      "/api/media/1795719400705-21fa90baf3e68e90.jpg"
+    ],
+    "description": "The heavyweight cotton tee in washed olive. Dyed and faded down so the green stays muted rather than military, with a ribbed collar that holds its shape. Cut roomy through the chest and shoulder.",
+    "rating": 0.0,
+    "reviews": 0,
+    "isNew": true,
+    "isTrending": false,
+    "inStock": true,
+    "quantity": 52
+  },
+  {
+    "name": "sleekculture Tee — Slate Grey",
+    "price": 55.0,
+    "category": "T-Shirts",
+    "subcategory": "Jersey",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      "Slate Grey"
+    ],
+    "images": [
+      "/api/media/1795718468418-4a33af1bc6f74c2c.jpg"
+    ],
+    "description": "The heavyweight cotton tee in slate grey. A cool mid-tone that sits between charcoal and stone, finished with dropped shoulders and a straight hem. No graphic, no branding across the front.",
+    "rating": 0.0,
+    "reviews": 0,
+    "isNew": true,
+    "isTrending": false,
+    "inStock": true,
+    "quantity": 59
+  },
+  {
+    "name": "sleekculture Tee — Midnight Navy",
+    "price": 60.0,
+    "category": "T-Shirts",
+    "subcategory": "Jersey",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      "Midnight Navy"
+    ],
+    "images": [
+      "/api/media/1795718468430-7c668bf16f0f0222.jpg"
+    ],
+    "description": "The heavyweight cotton tee in midnight navy. Deep enough to read almost black indoors and clearly navy in daylight, with a soft-washed finish and a boxy, relaxed drape.",
+    "rating": 0.0,
+    "reviews": 0,
+    "isNew": true,
+    "isTrending": false,
+    "inStock": true,
+    "quantity": 66
+  },
+  {
+    "name": "sleekculture Tank — Bone",
+    "price": 70.0,
+    "category": "Tank Tops",
+    "subcategory": "Jersey",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      "Bone"
+    ],
+    "images": [
+      "/api/media/1791501823906-a5f54cca23f6317e.jpg"
+    ],
+    "description": "The ribbed tank in bone. Wide enough at the shoulder to sit properly, cut straight through the waist so it layers under an open shirt without bunching. Warm off-white, not optic.",
+    "rating": 0.0,
+    "reviews": 0,
+    "isNew": true,
+    "isTrending": false,
+    "inStock": true,
+    "quantity": 73
+  },
+  {
+    "name": "sleekculture Tank — Charcoal",
+    "price": 68.0,
+    "category": "Tank Tops",
+    "subcategory": "Jersey",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      "Charcoal"
+    ],
+    "images": [
+      "/api/media/1791501692636-6634ae71d1745614.jpg"
+    ],
+    "description": "The ribbed tank in charcoal. A near-black grey that hides wear better than pure black, with a close armhole and a hem that stops at the waistband. Built for heat and for layering.",
+    "rating": 0.0,
+    "reviews": 0,
+    "isNew": true,
+    "isTrending": false,
+    "inStock": true,
+    "quantity": 80
+  },
+  {
+    "name": "sleekculture Tank — Washed Olive",
+    "price": 72.0,
+    "category": "Tank Tops",
+    "subcategory": "Jersey",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      "Washed Olive"
+    ],
+    "images": [
+      "/api/media/1795718468439-f52be1f9d1a3ed0f.jpg"
+    ],
+    "description": "The ribbed tank in washed olive. Faded down to a dry, dusty green with a soft hand, cut boxy through the body. Reads tonal under a stone or bone layer.",
+    "rating": 0.0,
+    "reviews": 0,
+    "isNew": true,
+    "isTrending": false,
+    "inStock": true,
+    "quantity": 87
+  },
+  {
+    "name": "sleekculture Tank — Stone",
+    "price": 70.0,
+    "category": "Tank Tops",
+    "subcategory": "Jersey",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      "Stone"
+    ],
+    "images": [
+      "/api/media/1795718468447-97b0ff120c446d33.jpg"
+    ],
+    "description": "The ribbed tank in stone. A light warm grey that sits quietly under everything in the range, with a high neckline and a clean, unbanded finish at the arm.",
+    "rating": 0.0,
+    "reviews": 0,
+    "isNew": true,
+    "isTrending": false,
+    "inStock": true,
+    "quantity": 94
+  },
+  {
+    "name": "sleekculture Hoodie — Charcoal",
+    "price": 96.0,
+    "category": "Hoodies",
+    "subcategory": "Heavyweight Fleece",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      "Charcoal"
+    ],
+    "images": [
+      "/api/media/1791502275152-bd3549a18d3d56fd.jpg"
+    ],
+    "description": "The 480gsm loopback hoodie in charcoal. Brushed interior, ribbed side panels and cuffs, clean front with no graphic. Deep grey holds its shade through washing better than black.",
+    "rating": 0.0,
+    "reviews": 0,
+    "isNew": true,
+    "isTrending": false,
+    "inStock": true,
+    "quantity": 101
+  },
+  {
+    "name": "sleekculture Hoodie — Sand",
+    "price": 94.0,
+    "category": "Hoodies",
+    "subcategory": "Midweight Fleece",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      "Sand"
+    ],
+    "images": [
+      "/api/media/1791502397176-58285285cdf44457.jpg"
+    ],
+    "description": "The midweight fleece hoodie in sand. Warm neutral with a dry hand, double-lined hood and a kangaroo pocket that sits flat. Cut roomy - size down for a regular fit.",
+    "rating": 0.0,
+    "reviews": 0,
+    "isNew": true,
+    "isTrending": false,
+    "inStock": true,
+    "quantity": 108
+  },
+  {
+    "name": "sleekculture Hoodie — Midnight Navy",
+    "price": 98.0,
+    "category": "Hoodies",
+    "subcategory": "Heavyweight Fleece",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      "Midnight Navy"
+    ],
+    "images": [
+      "/api/media/1795718468396-9938d09b0bdd3a80.jpg"
+    ],
+    "description": "The heavyweight loopback hoodie in midnight navy. Dense fleece that holds structure across the shoulder, ribbed cuffs and hem, no print. Dark navy that reads formal next to denim.",
+    "rating": 0.0,
+    "reviews": 0,
+    "isNew": true,
+    "isTrending": false,
+    "inStock": true,
+    "quantity": 45
+  },
+  {
+    "name": "sleekculture Hoodie — Washed Olive",
+    "price": 96.0,
+    "category": "Hoodies",
+    "subcategory": "Midweight Fleece",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      "Washed Olive"
+    ],
+    "images": [
+      "/api/media/1795718468407-08fffa9fd61ad3dc.jpg"
+    ],
+    "description": "The midweight fleece hoodie in washed olive. Garment-dyed for a faded, broken-in green, with a boxy body and a hood that stands on its own. Layers over the bone tee without bulk.",
+    "rating": 0.0,
+    "reviews": 0,
+    "isNew": true,
+    "isTrending": false,
+    "inStock": true,
+    "quantity": 52
+  },
+  {
+    "name": "sleekculture Hat — Charcoal",
+    "price": 32.0,
+    "category": "Accessories",
+    "subcategory": "Cotton Twill",
+    "sizes": [
+      "ONE SIZE"
+    ],
+    "colors": [
+      "Charcoal"
+    ],
+    "images": [
+      "/api/media/1791502021141-ad0fc0fc5cb17b7b.jpg"
+    ],
+    "description": "The cotton twill hat in charcoal. Soft crown, short brim, adjustable strap at the back. A quiet dark grey that finishes a tonal fit.",
+    "rating": 0.0,
+    "reviews": 0,
+    "isNew": true,
+    "isTrending": false,
+    "inStock": true,
+    "quantity": 59
+  },
+  {
+    "name": "sleekculture Hat — Olive",
+    "price": 32.0,
+    "category": "Accessories",
+    "subcategory": "Cotton Twill",
+    "sizes": [
+      "ONE SIZE"
+    ],
+    "colors": [
+      "Olive"
+    ],
+    "images": [
+      "/api/media/1791501978068-fcd7d60656cc5884.jpg"
+    ],
+    "description": "The cotton twill hat in olive. Unstructured six-panel crown, short brim, metal slider strap. Dry, faded green that reads workwear rather than outdoor.",
+    "rating": 0.0,
+    "reviews": 0,
+    "isNew": true,
+    "isTrending": false,
+    "inStock": true,
+    "quantity": 66
+  },
+  {
+    "name": "sleekculture Hat — Navy",
+    "price": 32.0,
+    "category": "Accessories",
+    "subcategory": "Cotton Twill",
+    "sizes": [
+      "ONE SIZE"
+    ],
+    "colors": [
+      "Navy"
+    ],
+    "images": [
+      "/api/media/1795718468456-a7a8d9cc20e4d017.jpg"
+    ],
+    "description": "The cotton twill hat in navy. Low crown, short curved brim, adjustable strap. The safest hat in the range and the one that goes with the midnight navy hoodie.",
+    "rating": 0.0,
+    "reviews": 0,
+    "isNew": true,
+    "isTrending": false,
+    "inStock": true,
+    "quantity": 73
+  },
+  {
+    "name": "sleekculture Hat — Ecru",
+    "price": 32.0,
+    "category": "Accessories",
+    "subcategory": "Cotton Twill",
+    "sizes": [
+      "ONE SIZE"
+    ],
+    "colors": [
+      "Ecru"
+    ],
+    "images": [
+      "/api/media/1795718468463-28a6ea2efb6c6f3f.jpg"
+    ],
+    "description": "The cotton twill hat in ecru. Undyed-looking off-white with a soft crown and short brim, built to lift an all-dark outfit without shouting.",
+    "rating": 0.0,
+    "reviews": 0,
+    "isNew": true,
+    "isTrending": false,
+    "inStock": true,
+    "quantity": 80
   }
 ]
