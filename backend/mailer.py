@@ -377,6 +377,50 @@ def _support_email() -> str:
 # Public API
 # ---------------------------------------------------------------------------
 
+def send_test_email(to: str) -> tuple:
+    """Send one short message now, returning (ok, detail).
+
+    Order emails run in the background and swallow failures so a mail server
+    can never break a sale. This is the opposite: synchronous, and it hands the
+    error back, so `scripts/check-mail.py` can tell you exactly what is wrong
+    before an order depends on these settings.
+    """
+    to = (to or "").strip()
+    if "@" not in to:
+        return False, "Give a valid test address with --to."
+    provider = _provider()
+    if not provider:
+        return False, (
+            "No mail transport configured. Set SMTP_HOST (or RESEND_API_KEY, "
+            "or MAIL_PROVIDER=console) and run again."
+        )
+    html = _layout(
+        "Mail check",
+        "This is a test message from your sleekculture store. Receipts and "
+        "order confirmations will look like this, with the customer's items "
+        "and totals filled in.",
+        '<p style="margin:0;font-size:13px;color:#333;">Delivery: '
+        f"{_escape(provider)} transport, from {_escape(_sender()[0])}.</p>",
+        "If you received this, order emails are working.",
+    )
+    text = (
+        "SLEEKCULTURE - mail check\n\n"
+        "This is a test message from your sleekculture store.\n"
+        f"Transport: {provider}\nFrom: {_sender()[0]}\n"
+    )
+    message = _build(to, "sleekculture mail check", html, text)
+    try:
+        if provider == "smtp":
+            _smtp_send(message)
+        elif provider == "resend":
+            _resend_send(message)
+        else:
+            _console_send(message)
+    except Exception as exc:  # reported, not raised: the caller prints advice
+        return False, f"{type(exc).__name__}: {exc}"
+    return True, f"handed to the {provider} transport"
+
+
 def send_order_confirmation(order: dict) -> None:
     """Sent the moment an order is placed (payment may still be pending)."""
     if not mail_configured():

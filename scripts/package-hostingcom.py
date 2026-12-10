@@ -120,7 +120,7 @@ def copy_backend():
     # Helper scripts referenced by the guide (read-only, no secrets).
     scripts_dir = os.path.join(STAGE, "scripts")
     os.makedirs(scripts_dir, exist_ok=True)
-    for name in ("check-paystack.py",):
+    for name in ("check-paystack.py", "check-mail.py"):
         src = os.path.join(ROOT, "scripts", name)
         if os.path.isfile(src):
             shutil.copy2(src, os.path.join(scripts_dir, name))
@@ -236,6 +236,8 @@ def verify(count):
         problems.append("requirements.txt missing")
     if not any(n.endswith("/scripts/check-paystack.py") for n in names):
         problems.append("scripts/check-paystack.py missing")
+    if not any(n.endswith("/scripts/check-mail.py") for n in names):
+        problems.append("scripts/check-mail.py missing")
     for p in problems:
         print(f"[verify] FAIL: {p}")
     if problems:

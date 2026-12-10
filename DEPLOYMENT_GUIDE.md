@@ -347,11 +347,23 @@ mark a bank-transfer order paid in Admin → Orders). Each is sent exactly once.
 With no mail settings the store still works and sends nothing — email is an
 optional layer, not a dependency.
 
-**Option A — your own mailbox (recommended on cPanel).** No third-party signup,
-no DNS records.
+**Option A - your own mailbox (recommended on cPanel).** No third-party
+signup, no DNS records to add.
 
-1. cPanel → **Email Accounts** → create `orders@yourdomain.com`.
-2. Add to `.env`:
+1. cPanel -> **Email Accounts** -> **+ Create**.
+   - Domain: your domain; Username: `orders` (so the address is
+     `orders@yourdomain.com`).
+   - Password: generate a strong one and save it - it goes in `.env`, not
+     anywhere else.
+   - Mailbox quota: 250 MB is plenty; the store only sends.
+   - **Create**.
+2. Still in **Email Accounts**, click **Connect Devices** next to the new
+   mailbox. It shows the exact outgoing server and port your host wants
+   (usually `mail.yourdomain.com`, port 465 SSL or 587 STARTTLS). Use those
+   values rather than guessing.
+3. Add to the `.env` in the application root (the folder *above*
+   `public_html`), then **restart the app** (cPanel -> Setup Python App ->
+   Restart, or `touch tmp/restart.txt`):
 
    ```bash
    MAIL_FROM=orders@yourdomain.com
@@ -360,13 +372,35 @@ no DNS records.
    SMTP_PORT=465
    SMTP_USER=orders@yourdomain.com
    SMTP_PASS=<the mailbox password>
-   SMTP_SECURE=ssl          # use starttls with port 587 if 465 is blocked
+   SMTP_SECURE=ssl          # starttls if you use port 587
    MAIL_REPLY_TO=sleekculture.ng@gmail.com
    ```
 
-3. RESTART the app.
+   `MAIL_FROM` must be the same domain as `SMTP_USER`, or the mail server
+   refuses the message as forged mail.
+4. **Prove it before a customer tests it.** From cPanel -> **Terminal** (or
+   SSH), in the application root:
 
-**Option B — Resend (if outbound SMTP is blocked).** Create a Resend account,
+   ```bash
+   source /home/USERNAME/virtualenv/sleekculture/3.12/bin/activate
+   python scripts/check-mail.py --to you@example.com
+   ```
+
+   It prints the resolved transport, host and port (never the password), then
+   sends one short test message and explains any failure: wrong mailbox
+   password, blocked port 465, TLS mode mismatch, or a hostname that does not
+   resolve. `PASS` means the settings work; check the inbox, including spam.
+5. **Place one real test order** and look for `[mail] sent` in the app's
+   error log (`stderr.log` in the application root). The customer receives an
+   acknowledgement immediately; the receipt follows when you mark the order
+   paid (Admin -> Orders -> payment status **paid**).
+
+**Make sure mail is trusted (SPF/DKIM).** In cPanel open **Email
+Deliverability** -> your domain -> **Repair** (or **Enable**). This adds the
+SPF and DKIM DNS records that stop Gmail/Outlook filing receipts as spam.
+Existing DNS records may need a minute to propagate.
+
+**Option B - Resend (if outbound SMTP is blocked).** Create a Resend account,
 verify the sending domain, then set `RESEND_API_KEY` and `MAIL_FROM` instead of
 the `SMTP_*` values.
 
@@ -374,8 +408,9 @@ the `SMTP_*` values.
 message is written to `data/mail-outbox/*.txt` instead of being sent, which
 proves the templates and the triggers without touching a mail server.
 
-Check `stderr.log` for `[mail] sent …` or `[mail] FAILED …` lines after a real
-order. A failure is logged and never blocks the sale.
+**If mail stops working**, run `python scripts/check-mail.py --print-only`
+first - it shows which values the running app would use and flags missing
+ones. A send failure is logged and never blocks the sale.
 
 ---
 
