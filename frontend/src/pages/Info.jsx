@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
+import { useCountry } from "@/context/CountryContext";
 
 /**
  * Static information pages (shipping, size guide, FAQ, privacy, terms).
@@ -95,7 +96,7 @@ const PAGES = {
       {
         heading: "WHAT PAYMENT METHODS DO YOU ACCEPT?",
         body: [
-          "Bank transfer and pay on delivery are available at checkout. Card payment is being connected and appears once it is live.",
+          "Debit and credit cards via Paystack, bank transfer, and pay on delivery are all available at checkout. You do not need an account to pay.",
         ],
       },
       {
@@ -209,6 +210,13 @@ const PAGES = {
 
 export default function Info({ page }) {
   const content = PAGES[page] ?? PAGES.faq;
+  const { formatPrice } = useCountry();
+  /* The policy copy quotes the delivery threshold and fee; render them in the
+     visitor's currency so the page never contradicts the cart. */
+  const money = (text) =>
+    text
+      .replaceAll("$150", formatPrice(150))
+      .replaceAll("$25", formatPrice(25));
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
@@ -219,7 +227,7 @@ export default function Info({ page }) {
           </p>
           <h1 className="font-display text-4xl tracking-wide sm:text-5xl">{content.title}</h1>
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground">
-            {content.intro}
+            {money(content.intro)}
           </p>
           <div className="mt-12 divide-y divide-border border-y border-border">
             {content.sections.map((section) => (
@@ -227,7 +235,7 @@ export default function Info({ page }) {
                 <h2 className="font-display text-lg tracking-widest">{section.heading}</h2>
                 <div className="mt-3 space-y-3 text-sm leading-relaxed text-muted-foreground">
                   {section.body.map((paragraph) => (
-                    <p key={paragraph}>{paragraph}</p>
+                    <p key={paragraph}>{money(paragraph)}</p>
                   ))}
                 </div>
               </section>

@@ -189,6 +189,19 @@ def init_db():
     order_columns = {r["name"] for r in conn.execute("PRAGMA table_info(orders)")}
     if "paystack_reference" not in order_columns:
         conn.execute("ALTER TABLE orders ADD COLUMN paystack_reference TEXT")
+    # Currency the customer was quoted in, and the exact amount/currency sent
+    # to the payment gateway. Existing rows predate multi-currency, so they
+    # default to USD with no gateway amount (their totals are USD minor units).
+    if "currency" not in order_columns:
+        conn.execute("ALTER TABLE orders ADD COLUMN currency TEXT NOT NULL DEFAULT 'USD'")
+    if "charge_amount" not in order_columns:
+        conn.execute("ALTER TABLE orders ADD COLUMN charge_amount INTEGER")
+    if "charge_currency" not in order_columns:
+        conn.execute("ALTER TABLE orders ADD COLUMN charge_currency TEXT")
+    # Total exactly as quoted to the customer, in their shopping currency
+    # (minor units). Receipts show this alongside the charged amount.
+    if "display_total" not in order_columns:
+        conn.execute("ALTER TABLE orders ADD COLUMN display_total INTEGER")
     conn.execute(
         """
         CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_paystack_ref

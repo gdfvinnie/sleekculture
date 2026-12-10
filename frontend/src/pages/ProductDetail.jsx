@@ -79,13 +79,13 @@ export default function ProductDetail() {
             ← BACK TO SHOP
           </Link><div className="grid gap-10 lg:grid-cols-2 lg:gap-16">{
     /* Gallery */
-  }<div><div className="relative aspect-[3/4] overflow-hidden bg-secondary"><motion.img
+  }<div><div className="relative aspect-[3/4] overflow-hidden"><motion.img
     key={selectedImage}
     initial={{ opacity: 0 }}
     animate={{ opacity: 1 }}
     src={product.images[selectedImage]}
     alt={product.name}
-    className="h-full w-full object-cover"
+    className="h-full w-full object-contain object-center"
   /><div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">{!product.inStock && <Badge variant="muted">OUT OF STOCK</Badge>}{product.inStock && product.isNew && <Badge variant="accent">NEW</Badge>}{onSale && <Badge variant="destructive">SALE</Badge>}</div></div><div className="mt-3 grid grid-cols-4 gap-3">{product.images.map((img, i) => <button
     key={img + i}
     onClick={() => setSelectedImage(i)}
@@ -97,7 +97,7 @@ export default function ProductDetail() {
     src={img}
     alt={`${product.name} view ${i + 1}`}
     loading="lazy"
-    className="h-full w-full object-cover"
+    className="h-full w-full object-contain object-center"
   /></button>)}</div></div>{
     /* Details */
   }<div><h1 className="font-display text-4xl tracking-wide sm:text-5xl">{product.name.toUpperCase()}</h1>{
@@ -158,9 +158,9 @@ export default function ProductDetail() {
   }<Accordion type="single" collapsible className="mt-10"><AccordionItem value="materials"><AccordionTrigger>MATERIALS & CARE</AccordionTrigger><AccordionContent>{product.description} Machine wash cold with like colors,
                     hang dry. Do not bleach or tumble dry.
                   </AccordionContent></AccordionItem><AccordionItem value="shipping"><AccordionTrigger>SHIPPING</AccordionTrigger><AccordionContent>
-                    Free worldwide shipping on orders over $150. Standard
-                    delivery 3–7 business days, express 1–3 days. Ships from
-                    regional hubs across 20 countries.
+                    Free shipping on orders over {formatPrice(150)}. Standard
+                    delivery 3–7 business days, express 1–3 days. Ships
+                    worldwide from Lagos.
                   </AccordionContent></AccordionItem><AccordionItem value="returns"><AccordionTrigger>RETURNS</AccordionTrigger><AccordionContent>
                     30-day returns on unworn items with tags attached. Refunds
                     are issued to the original payment method within 5 business

@@ -9,8 +9,9 @@ export function ProductCard({ product, index = 0 }) {
   const [hovered, setHovered] = useState(false);
   const [imageError, setImageError] = useState(false);
   const onSale = product.originalPrice !== void 0 && product.originalPrice > product.price;
-  const hoverImage = product.images.length > 1 ? product.images[1] : null;
-  const primary = imageError ? null : product.images[0];
+  const images = product.images ?? [];
+  const hoverImage = images.length > 1 ? images[1] : null;
+  const primary = imageError ? null : images[0];
   return <motion.article
     initial={{ opacity: 0, y: 24 }}
     whileInView={{ opacity: 1, y: 0 }}
@@ -20,24 +21,24 @@ export function ProductCard({ product, index = 0 }) {
     onMouseLeave={() => setHovered(false)}
     className="group relative"  ><Link to={`/product/${product.id}`} className="block">{
   /* 3:4 image with editorial hover swap */
-  }<div className="relative aspect-[3/4] overflow-hidden bg-secondary">{primary ? <img
+  }<div className="relative aspect-[3/4] overflow-hidden">{primary ? <img
     src={primary}
     alt={product.name}
     loading="lazy"
     onError={() => setImageError(true)}
     className={cn(
-      "h-full w-full object-cover transition-opacity duration-500",
+      "h-full w-full object-contain object-center transition-opacity duration-500",
       hoverImage && hovered ? "opacity-0" : "opacity-100"
     )}
-  /> : <div className="flex h-full w-full items-center justify-center bg-secondary"><span className="font-display text-3xl tracking-[0.25em] text-muted-foreground">SLEEK</span></div>}{hoverImage && <img
+  /> : <div className="flex h-full w-full items-center justify-center"><span className="font-display text-3xl tracking-[0.25em] text-muted-foreground">SLEEK</span></div>}{hoverImage && <img
     src={hoverImage}
     alt=""
     aria-hidden
     loading="lazy"
     onError={(e) => { e.currentTarget.style.display = "none"; }}
     className={cn(
-      "absolute inset-0 h-full w-full object-cover transition-all duration-700",
-      hovered ? "scale-105 opacity-100" : "scale-100 opacity-0"
+      "absolute inset-0 h-full w-full object-contain object-center transition-all duration-700",
+      hovered ? "scale-[1.02] opacity-100" : "scale-100 opacity-0"
     )}
   />}{
     /* Badges — kept quiet */

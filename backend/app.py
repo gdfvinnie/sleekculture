@@ -18,6 +18,7 @@ from werkzeug.exceptions import HTTPException, RequestEntityTooLarge
 
 from admin_auth import admin_auth
 from analytics import analytics_bp
+from currency import currency_bp
 from customer_auth import customer_auth
 from customer_session_guard import attach_bp
 from database import PROJECT_ROOT, close_db, get_db, init_db, load_settings
@@ -60,6 +61,7 @@ def create_app() -> Flask:
 
     app.register_blueprint(admin_auth)
     app.register_blueprint(analytics_bp)
+    app.register_blueprint(currency_bp)
     app.register_blueprint(customer_auth)
     app.register_blueprint(products_bp)
     app.register_blueprint(uploads_bp)
@@ -82,6 +84,10 @@ def create_app() -> Flask:
                 "freeShippingThreshold": settings.get("freeShippingThreshold"),
                 "shippingFee": settings.get("shippingFee"),
                 "paymentsConfigured": payments_configured(),
+                # The public key is designed to be shipped to the browser; the
+                # secret key is only ever read server-side.
+                "paystackPublicKey": os.environ.get("PAYSTACK_PUBLIC_KEY", ""),
+                "settlementCurrency": os.environ.get("PAYSTACK_CURRENCY", "NGN"),
                 "bankDetails": {
                     "bankName": settings.get("bankName") or "",
                     "accountName": settings.get("bankAccountName") or "",

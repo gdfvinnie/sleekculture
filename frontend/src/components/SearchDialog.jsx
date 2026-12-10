@@ -21,7 +21,10 @@ export function SearchDialog({ open, onOpenChange }) {
     const q = query.trim().toLowerCase();
     if (!q) return [];
     return products.filter(
-      (p) => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || p.subcategory.toLowerCase().includes(q)
+      (p) =>
+        (p.name || "").toLowerCase().includes(q) ||
+        (p.category || "").toLowerCase().includes(q) ||
+        (p.subcategory || "").toLowerCase().includes(q)
     ).slice(0, 6);
   }, [query, products]);
   const go = (id) => {
@@ -41,7 +44,7 @@ export function SearchDialog({ open, onOpenChange }) {
     onClick={() => go(p.id)}
     className="flex w-full items-center gap-4 p-2 text-left transition-colors hover:bg-secondary"
   ><img
-    src={p.images[0]}
+    src={p.images?.[0] || ""}
     alt={p.name}
     loading="lazy"
     className="h-16 w-12 object-cover"

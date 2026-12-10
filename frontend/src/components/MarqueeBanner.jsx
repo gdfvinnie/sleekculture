@@ -1,7 +1,10 @@
 "use strict";
+import { useCountry } from "@/context/CountryContext";
+
 export function MarqueeBanner() {
+  const { formatPrice } = useCountry();
   const items = [
-    "FREE SHIPPING ON ORDERS OVER $150",
+    `FREE SHIPPING ON ORDERS OVER ${formatPrice(150)}`,
     "NEW \u2014 TANK TOPS JUST DROPPED",
     "SLEEKCULTURE WORLDWIDE"
   ];

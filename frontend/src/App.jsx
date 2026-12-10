@@ -13,6 +13,7 @@ import Auth from "@/pages/Auth";
 import Account from "@/pages/Account";
 import Checkout from "@/pages/Checkout";
 import OrderConfirmation from "@/pages/OrderConfirmation";
+import PaymentReturn from "@/pages/PaymentReturn";
 import Info from "@/pages/Info";
 import NotFound from "@/pages/NotFound";
 
@@ -35,5 +36,5 @@ export default function App() {
         <Route path="/size-guide" element={<Info page="size-guide" />} />
         <Route path="/faq" element={<Info page="faq" />} />
         <Route path="/privacy" element={<Info page="privacy" />} />
-        <Route path="/terms" element={<Info page="terms" />} /><Route path="/account" element={<Account />} /><Route path="/auth" element={<Auth />} /><Route path="/checkout" element={<Checkout />} /><Route path="/order-confirmation/:orderId" element={<OrderConfirmation />} /><Route path="/admin" element={<Suspense fallback={<div className="flex min-h-screen items-center justify-center"><p className="text-xs uppercase tracking-widest text-muted-foreground">Loading…</p></div>}><Admin /></Suspense>} /><Route path="*" element={<NotFound />} /></Routes></div><CartDrawer /></div>;
+        <Route path="/terms" element={<Info page="terms" />} /><Route path="/account" element={<Account />} /><Route path="/auth" element={<Auth />} /><Route path="/checkout" element={<Checkout />} /><Route path="/order-confirmation/:orderId" element={<OrderConfirmation />} /><Route path="/payment/return" element={<PaymentReturn />} /><Route path="/admin" element={<Suspense fallback={<div className="flex min-h-screen items-center justify-center"><p className="text-xs uppercase tracking-widest text-muted-foreground">Loading…</p></div>}><Admin /></Suspense>} /><Route path="*" element={<NotFound />} /></Routes></div><CartDrawer /></div>;
 }

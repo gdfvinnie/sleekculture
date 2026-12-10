@@ -72,7 +72,7 @@ export function Navbar() {
     className="h-9 w-32 object-cover object-center transition-all mix-blend-multiply sm:h-10 sm:w-40"
   /></Link>{
     /* Right: utilities */
-  }<div className="flex flex-1 items-center justify-end gap-0.5"><div className="hidden sm:block"><CountrySelector /></div><button
+  }<div className="flex flex-1 items-center justify-end gap-0.5"><CountrySelector compact /><button
     onClick={() => setSearchOpen(true)}
     className={cn(
       "inline-flex h-10 w-10 items-center justify-center transition-colors",

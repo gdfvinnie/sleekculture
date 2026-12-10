@@ -230,6 +230,9 @@ export const api = {
     });
   },
 
+  /* ---------------- Currency ---------------- */
+  currencyRates: async () => request("/api/currency/rates"),
+
   /* ---------------- Products ---------------- */
   products: async () => {
     if (!(await isDemo())) return request("/api/products");
@@ -274,11 +277,18 @@ export const api = {
     }
     return makeDemoOrder(payload);
   },
-  verifyOrderPayment: async (orderId) => {
+  initializePayment: async (orderId, callbackUrl) => {
+    if (await isDemo()) throw offlineError();
+    return request(`/api/orders/${orderId}/initialize-payment`, {
+      method: "POST",
+      body: JSON.stringify(callbackUrl ? { callbackUrl } : {}),
+    });
+  },
+  verifyOrderPayment: async (orderId, reference) => {
     if (!(await isDemo())) {
       return request(`/api/orders/${orderId}/verify-payment`, {
         method: "POST",
-        body: JSON.stringify({})
+        body: JSON.stringify(reference ? { reference } : {}),
       });
     }
     const order = demoOrderLookup(orderId);

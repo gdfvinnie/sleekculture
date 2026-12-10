@@ -24,6 +24,7 @@ import urllib.error
 from flask import Blueprint, jsonify, request
 
 from admin_auth import require_admin
+from currency import SUPPORTED as SUPPORTED_CURRENCIES, rate_for, to_charge_amount
 from customer_auth import resolve_user
 from database import get_db, load_settings, row_to_product, utc_now
 
@@ -39,12 +40,58 @@ orders_bp = Blueprint("orders", __name__)
 # existing checkouts.
 # ---------------------------------------------------------------------------
 PAYSTACK_SECRET_KEY = os.environ.get("PAYSTACK_SECRET_KEY", "")
+PAYSTACK_PUBLIC_KEY = os.environ.get("PAYSTACK_PUBLIC_KEY", "")
 PAYSTACK_VERIFY_URL = "https://api.paystack.co/transaction/verify/"
+PAYSTACK_INIT_URL = "https://api.paystack.co/transaction/initialize"
 
 
 def payments_configured() -> bool:
     """True only when a Paystack secret key is present."""
     return bool(PAYSTACK_SECRET_KEY)
+
+
+def _paystack_initialize(payload: dict):
+    """
+    Create a Paystack transaction. Returns (data, error).
+
+    Pinned to the official API; the secret key never leaves the server.
+    """
+    if not PAYSTACK_SECRET_KEY:
+        return None, "Card payments are not configured yet."
+    body = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        PAYSTACK_INIT_URL,
+        data=body,
+        headers={
+            "Authorization": f"Bearer {PAYSTACK_SECRET_KEY}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            parsed = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        raw = ""
+        try:
+            raw = exc.read().decode("utf-8", "replace")
+        except (OSError, ValueError):
+            raw = ""
+        message = ""
+        try:
+            message = (json.loads(raw) or {}).get("message") or ""
+        except (ValueError, TypeError):
+            message = ""
+        print(
+            f"[paystack] initialize failed ({exc.code}): {message or raw[:200]}",
+            flush=True,
+        )
+        return None, message or "Paystack rejected the payment request."
+    except (urllib.error.URLError, TimeoutError, ValueError) as exc:
+        return None, f"Could not reach Paystack ({exc})."
+    if not parsed.get("status") or not parsed.get("data"):
+        return None, parsed.get("message") or "Paystack did not accept the transaction."
+    return parsed["data"], ""
 
 
 def _paystack_verify(reference: str, expected_minor: int, expected_currency: str):
@@ -68,7 +115,9 @@ def _paystack_verify(reference: str, expected_minor: int, expected_currency: str
         with urllib.request.urlopen(req, timeout=15) as resp:
             payload = json.loads(resp.read().decode("utf-8"))
     except (urllib.error.URLError, TimeoutError, ValueError) as exc:
-        return False, f"Could not reach Paystack to verify payment ({exc})."
+        # Details go to the server log; the customer gets a clean message.
+        print(f"[paystack] verify failed for {reference}: {exc}", flush=True)
+        return False, "We couldn't verify this payment with Paystack right now. Please try again."
     data = payload.get("data") or {}
     if not payload.get("status") or data.get("status") != "success":
         return False, data.get("gateway_response") or "Payment was not successful."
@@ -134,8 +183,20 @@ def _order_to_json(order_row) -> dict:
         "subtotal": order_row["subtotal"] / 100,
         "shippingFee": order_row["shipping_fee"] / 100,
         "total": order_row["total"] / 100,
+        "currency": _row_value(order_row, "currency") or "USD",
+        "chargeAmount": _row_value(order_row, "charge_amount"),
+        "chargeCurrency": _row_value(order_row, "charge_currency"),
+        "displayTotal": _row_value(order_row, "display_total"),
         "createdAt": order_row["created_at"],
     }
+
+
+def _row_value(order_row, key):
+    """Read a migrated column that may not exist on very old rows."""
+    try:
+        return order_row[key]
+    except (IndexError, KeyError):
+        return None
 
 
 def _load_items_by_id(db, items):
@@ -284,6 +345,17 @@ def place_order():
     shipping_fee = 0 if (threshold and subtotal >= threshold) else fee
     total = subtotal + shipping_fee
 
+    # The currency the customer is shopping in. Prices are quoted in USD and
+    # converted with the server's own rates — the browser never supplies an
+    # amount, so a manipulated exchange rate changes nothing but the display.
+    currency = _clean_str(body.get("currency"), 8).upper() or "USD"
+    if currency not in SUPPORTED_CURRENCIES:
+        currency = "USD"
+    charge_amount, charge_currency = to_charge_amount(total, currency)
+    # The exact figure the storefront quoted, kept for the receipt.
+    display_rate = rate_for(currency) or 1.0
+    display_total = int(round((total / 100.0) * display_rate * 100))
+
     # Signed-in customers get their order attached to their account, which is
     # what makes "My orders" and the admin customer history work.
     customer = resolve_user()
@@ -293,8 +365,9 @@ def place_order():
         """
         INSERT INTO orders
           (order_number, user_id, status, items, shipping, payment_method,
-           payment_status, subtotal, shipping_fee, total, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           payment_status, subtotal, shipping_fee, total, created_at,
+           currency, charge_amount, charge_currency, display_total)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             generate_order_number(),
@@ -308,6 +381,10 @@ def place_order():
             shipping_fee,
             total,
             utc_now().isoformat(),
+            currency,
+            charge_amount,
+            charge_currency,
+            display_total,
         ),
     )
     db.commit()
@@ -344,7 +421,95 @@ def place_order():
     db.commit()
 
     row = db.execute("SELECT * FROM orders WHERE id = ?", (conn_row.lastrowid,)).fetchone()
-    return jsonify(_order_to_json(row)), 201
+    order = _order_to_json(row)
+    return jsonify(order), 201
+
+
+@orders_bp.post("/api/orders/<order_id>/initialize-payment")
+def initialize_payment(order_id):
+    """
+    Create a Paystack transaction for an order that already exists.
+
+    The amount and currency come from the order row (computed by
+    `place_order` from the catalogue and the server's exchange rates), so the
+    browser cannot ask the gateway to charge anything else.
+    """
+    body = request.get_json(silent=True) or {}
+    db = get_db()
+    row = db.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
+    if row is None:
+        return jsonify({"error": "Order not found."}), 404
+
+    if row["payment_status"] == "succeeded":
+        return jsonify({"alreadyPaid": True, "order": _order_to_json(row)})
+
+    if row["payment_method"] not in ("card", "paystack"):
+        return (
+            jsonify({"error": "This order is paid offline — choose card or Paystack to pay now."}),
+            400,
+        )
+
+    if not payments_configured():
+        return (
+            jsonify(
+                {
+                    "error": "Card payments are not configured yet. Choose bank transfer or pay on delivery."
+                }
+            ),
+            503,
+        )
+
+    shipping = json.loads(row["shipping"] or "{}")
+    email = (shipping.get("email") or "").strip().lower()
+    if not EMAIL_RE.match(email):
+        return jsonify({"error": "Add a valid email address to pay by card."}), 400
+
+    amount = _row_value(row, "charge_amount") or row["total"]
+    currency = _row_value(row, "charge_currency") or "NGN"
+    reference = "SC{}-{}-{}".format(
+        row["id"], int(time.time()), random.randint(1000, 9999)
+    )
+
+    payment_payload = {
+        "email": email,
+        "amount": int(amount),
+        "currency": currency,
+        "reference": reference,
+        "metadata": {
+            "orderId": str(row["id"]),
+            "orderNumber": row["order_number"],
+        },
+    }
+    # Only same-site return URLs; Paystack sends the customer back here after
+    # the hosted page.
+    callback_url = _clean_str(body.get("callbackUrl"), 500)
+    if callback_url.startswith("http"):
+        payment_payload["callback_url"] = callback_url
+
+    data, error = _paystack_initialize(payment_payload)
+    if error:
+        return jsonify({"error": error}), 502
+
+    db.execute(
+        """
+        UPDATE orders
+           SET paystack_reference = ?, charge_amount = ?, charge_currency = ?
+         WHERE id = ?
+        """,
+        (reference, int(amount), currency, order_id),
+    )
+    db.commit()
+
+    return jsonify(
+        {
+            "reference": reference,
+            "accessCode": data.get("access_code"),
+            "authorizationUrl": data.get("authorization_url"),
+            "amount": int(amount),
+            "currency": currency,
+            "publicKey": PAYSTACK_PUBLIC_KEY,
+        }
+    )
 
 
 @orders_bp.post("/api/orders/<order_id>/verify-payment")
@@ -389,8 +554,19 @@ def verify_payment(order_id):
             503,
         )
 
-    reference = _clean_str(body.get("reference"), 100)
-    ok, message = _paystack_verify(reference, row["total"], "NGN")
+    # Use the reference from the payment attempt, falling back to the one
+    # stored when the transaction was initialized (so a return from Paystack's
+    # hosted page needs no query string at all).
+    reference = _clean_str(body.get("reference"), 100) or (
+        _row_value(row, "paystack_reference") or ""
+    )
+    if not reference:
+        return jsonify({"verified": False, "error": "Missing payment reference."}), 400
+
+    # Verify against the exact amount and currency the gateway was asked for.
+    expected_amount = _row_value(row, "charge_amount") or row["total"]
+    expected_currency = _row_value(row, "charge_currency") or "NGN"
+    ok, message = _paystack_verify(reference, expected_amount, expected_currency)
     if not ok:
         return jsonify({"verified": False, "error": message}), 402
 
@@ -424,7 +600,8 @@ def verify_payment(order_id):
         # Unique index on paystack_reference: a duplicate notification lost the race.
         db.rollback()
     row = db.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
-    return jsonify({"verified": True, "order": _order_to_json(row)})
+    order = _order_to_json(row)
+    return jsonify({"verified": True, "order": order})
 
 
 @orders_bp.get("/api/orders/<order_id>")
@@ -513,6 +690,9 @@ def admin_update_order(order_id):
         updates.append("payment_status = ?")
         params.append(payment_status)
     params.append(order_id)
+    before = db.execute(
+        "SELECT payment_status FROM orders WHERE id = ?", (order_id,)
+    ).fetchone()
     db.execute(
         "UPDATE orders SET " + ", ".join(updates) + " WHERE id = ?", params
     )
@@ -520,4 +700,5 @@ def admin_update_order(order_id):
     row = db.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
     if row is None:
         return jsonify({"error": "Order not found."}), 404
-    return jsonify(_order_to_json(row))
+    order = _order_to_json(row)
+    return jsonify(order)

@@ -18,9 +18,9 @@ export function OrdersProvider({ children }) {
       return { ok: false, error: err?.message ?? "Checkout failed. Please try again.", fieldErrors: err?.fieldErrors };
     }
   };
-  const verifyPayment = async (orderId) => {
+  const verifyPayment = async (orderId, reference) => {
     try {
-      const result = await api.verifyOrderPayment(orderId);
+      const result = await api.verifyOrderPayment(orderId, reference);
       if (result?.order) setLastOrder(result.order);
       return result;
     } catch (err) {

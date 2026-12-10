@@ -14,8 +14,16 @@ import { api } from "@/lib/api";
 const PAYMENT_METHODS = [
   {
     value: "card",
-    label: "Pay with Card",
-    description: "Securely pay now with your debit or credit card.",
+    label: "Debit / Credit Card",
+    description: "Visa, Mastercard and Verve. Pay now — no account needed.",
+    online: true,
+  },
+  {
+    value: "paystack",
+    label: "Paystack",
+    description:
+      "Card, bank transfer, USSD and more on Paystack's secure payment page. No account needed.",
+    online: true,
   },
   {
     value: "bank_transfer",
@@ -29,6 +37,48 @@ const PAYMENT_METHODS = [
     description: "Pay cash when your order arrives at your door.",
   },
 ];
+
+/* Paystack Inline is loaded on demand — shoppers who never reach the card step
+   never download it. */
+const PAYSTACK_SCRIPT = "https://js.paystack.co/v1/inline.js";
+let paystackLoad = null;
+function loadPaystack() {
+  if (window.PaystackPop) return Promise.resolve(window.PaystackPop);
+  if (paystackLoad) return paystackLoad;
+  paystackLoad = new Promise((resolve, reject) => {
+    const existing = document.querySelector(`script[src="${PAYSTACK_SCRIPT}"]`);
+    const onLoad = () =>
+      window.PaystackPop
+        ? resolve(window.PaystackPop)
+        : reject(new Error("Paystack failed to load."));
+    if (existing) {
+      existing.addEventListener("load", onLoad, { once: true });
+      existing.addEventListener("error", () => reject(new Error("Paystack failed to load.")), {
+        once: true,
+      });
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = PAYSTACK_SCRIPT;
+    script.async = true;
+    script.onload = onLoad;
+    script.onerror = () => reject(new Error("Paystack failed to load."));
+    document.head.appendChild(script);
+  });
+  return paystackLoad;
+}
+
+/* Where Paystack sends the customer back after its hosted page. */
+function paymentReturnUrl() {
+  const base = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");
+  return `${window.location.origin}${base}/#/payment/return`;
+}
+
+function newReference(orderId) {
+  return `SC${orderId}-${Date.now().toString(36)}${Math.random()
+    .toString(36)
+    .slice(2, 6)}`.toUpperCase();
+}
 const inputClass =
   "w-full border border-border bg-transparent px-3 py-2.5 text-sm outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-accent";
 function Field({ label, error, children }) {
@@ -64,6 +114,10 @@ export default function Checkout() {
   const [submitting, setSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [serverError, setServerError] = useState(null);
+  /* Set when an on-page card attempt fails for a reason other than the
+     customer closing the window — they can then finish on Paystack's own
+     page for the same order, without creating a duplicate. */
+  const [fallbackOrder, setFallbackOrder] = useState(null);
   /* Shipping comes from the store settings, so the banner, this summary and
      the server-side charge can never disagree. */
   const [config, setConfig] = useState(null);
@@ -74,7 +128,7 @@ export default function Checkout() {
   const cardAvailable = config ? config.paymentsConfigured : true;
   const methods = cardAvailable
     ? PAYMENT_METHODS
-    : PAYMENT_METHODS.filter((m) => m.value !== "card");
+    : PAYMENT_METHODS.filter((m) => !m.online);
   useEffect(() => {
     api
       .storeConfig()
@@ -83,7 +137,9 @@ export default function Checkout() {
         /* Card payments need a connected provider; default to the method
            that can actually be fulfilled. */
         if (!c.paymentsConfigured) {
-          setPaymentMethod((current) => (current === "card" ? "bank_transfer" : current));
+          setPaymentMethod((current) =>
+            current === "card" || current === "paystack" ? "bank_transfer" : current
+          );
         }
       })
       .catch(() => {
@@ -95,7 +151,34 @@ export default function Checkout() {
       setForm((f) => (f.email ? f : { ...f, email: user.email }));
     }
   }, [user]);
+  // The delivery country follows the country selector, so the address that
+  // reaches the server always matches the currency the customer was quoted in.
+  useEffect(() => {
+    setForm((f) =>
+      f.country === country.name ? f : { ...f, country: country.name }
+    );
+  }, [country.name]);
   const setField = (key, value) => setForm((f) => ({ ...f, [key]: value }));
+  /* Continue an existing order on Paystack's hosted page. */
+  const payOnHostedPage = async (order) => {
+    setSubmitting(true);
+    setServerError(null);
+    try {
+      const init = await api.initializePayment(order.id, paymentReturnUrl());
+      if (!init?.authorizationUrl) {
+        throw new Error(init?.error || "Payment could not be started. Please try again.");
+      }
+      sessionStorage.setItem(
+        "sc-pending-payment",
+        JSON.stringify({ orderId: order.id, reference: init.reference })
+      );
+      window.location.href = init.authorizationUrl;
+    } catch (err) {
+      setServerError(err?.message || "Payment could not be started.");
+      setSubmitting(false);
+    }
+  };
+
   const finishOrder = (order) => {
     clearCart();
     toast({
@@ -120,6 +203,9 @@ export default function Checkout() {
         })),
         shipping: form,
         paymentMethod,
+        // Display currency at checkout. The server converts the USD total with
+        // its own rates and stores the exact amount it will verify later.
+        currency: country?.currency,
       });
       if (!result.ok) {
         setFieldErrors(result.fieldErrors ?? {});
@@ -136,21 +222,115 @@ export default function Checkout() {
         finishOrder(order);
         return;
       }
+
+      /* Card: Paystack Inline, opened straight from this page. The amount and
+         currency are the ones the backend computed and stored on the order,
+         and the payment is only accepted after the backend verifies it with
+         Paystack's API. */
       if (paymentMethod === "card") {
-        // In production this is where the Paystack modal would open; the
-        // backend verifies the transaction server-side before confirming.
-        const v = await verifyPayment(order.id);
-        if (v?.verified) {
-          finishOrder(v.order ?? order);
+        const publicKey = config?.paystackPublicKey;
+        const amount = order.chargeAmount;
+        const chargeCurrency = order.chargeCurrency || "NGN";
+
+        if (!publicKey || !amount) {
+          // No public key configured: still take payment, via Paystack's
+          // hosted page (initialised server-side).
+          const init = await api.initializePayment(order.id, paymentReturnUrl());
+          if (!init?.authorizationUrl) {
+            throw new Error(init?.error || "Payment could not be started. Please try again.");
+          }
+          sessionStorage.setItem(
+            "sc-pending-payment",
+            JSON.stringify({ orderId: order.id, reference: init.reference })
+          );
+          window.location.href = init.authorizationUrl;
           return;
         }
+
+        const reference = newReference(order.id);
+        const PaystackPop = await loadPaystack();
+        let paidReference = null;
+        try {
+          paidReference = await new Promise((resolve, reject) => {
+            /* A popup that never opens (blocked script, misconfigured key)
+               must not leave the button spinning forever. */
+            const watchdog = setTimeout(
+              () =>
+                reject(
+                  new Error(
+                    "The card window didn't open. Please allow pop-ups for this site and try again, or pay on Paystack's page."
+                  )
+                ),
+              45000
+            );
+            let handler;
+            try {
+              handler = PaystackPop.setup({
+                key: publicKey,
+                email: form.email,
+                amount,
+                currency: chargeCurrency,
+                ref: reference,
+                metadata: { orderId: order.id, orderNumber: order.orderNumber },
+                callback: (response) => {
+                  clearTimeout(watchdog);
+                  resolve(response?.reference || reference);
+                },
+                onClose: () => {
+                  clearTimeout(watchdog);
+                  reject(
+                    Object.assign(
+                      new Error(
+                        "The payment window was closed before the payment completed. Your order is saved — you can pay for it below."
+                      ),
+                      { code: "CLOSED" }
+                    )
+                  );
+                },
+              });
+              handler.openIframe();
+            } catch (err) {
+              clearTimeout(watchdog);
+              reject(err);
+            }
+          });
+        } catch (err) {
+          setFallbackOrder(order);
+          throw err;
+        }
+
+        const verified = await verifyPayment(order.id, paidReference);
+        if (verified?.verified) {
+          finishOrder(verified.order ?? order);
+          return;
+        }
+        setFallbackOrder(order);
         setServerError(
-          "We couldn't confirm your payment. Please try again or use another method."
+          verified?.error ||
+            "We couldn't confirm your payment. Please try again or choose another method."
         );
         return;
       }
+
+      /* Paystack's hosted page: every method enabled on the merchant account
+         (card, bank transfer, USSD, …). */
+      if (paymentMethod === "paystack") {
+        const init = await api.initializePayment(order.id, paymentReturnUrl());
+        if (!init?.authorizationUrl) {
+          throw new Error(init?.error || "Payment could not be started. Please try again.");
+        }
+        sessionStorage.setItem(
+          "sc-pending-payment",
+          JSON.stringify({ orderId: order.id, reference: init.reference })
+        );
+        window.location.href = init.authorizationUrl;
+        return;
+      }
+
       // Bank transfer / pay on delivery — pending payment is the expected state.
       finishOrder(order);
+    } catch (err) {
+      setServerError(err?.message || "Checkout failed. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -321,6 +501,28 @@ export default function Checkout() {
                   Card payment is not connected yet. Pay by bank transfer or on
                   delivery — we confirm your order as soon as payment lands.
                 </p>
+              )}
+              {cardAvailable && (
+                <p className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
+                  <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  Payments are processed securely by Paystack. We verify every
+                  transaction on our server before your order is confirmed.
+                </p>
+              )}
+              {fallbackOrder && (
+                <div className="mt-4 border border-border p-4">
+                  <p className="text-xs uppercase tracking-widest text-muted-foreground">
+                    Order {fallbackOrder.orderNumber} is saved
+                  </p>
+                  <Button
+                    type="button"
+                    className="mt-3 w-full"
+                    disabled={submitting}
+                    onClick={() => payOnHostedPage(fallbackOrder)}
+                  >
+                    PAY ON PAYSTACK PAGE · {formatPrice(fallbackOrder.total)}
+                  </Button>
+                </div>
               )}
             </div>
             {/* Mobile summary + CTA (the aside order summary is desktop-only) */}
