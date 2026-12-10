@@ -41,6 +41,8 @@ BACKEND_FILES = [
     "customer_auth.py",
     "customer_session_guard.py",
     "analytics.py",
+    "currency.py",
+    "mailer.py",
     "uploads.py",
     "security.py",
     "web_search.py",
@@ -66,7 +68,17 @@ NOT into public_html. Full instructions: DEPLOYMENT_GUIDE.md
      ADMIN_EMAIL=you@example.com
      ADMIN_PASSWORD=<a strong new password>
      COOKIE_SECURE=0        (switch to 1 after HTTPS is live)
-     PAYSTACK_SECRET_KEY=sk_...   (only when you want card payments)
+     PAYSTACK_PUBLIC_KEY=pk_...   (card payments; public, safe in browser)
+     PAYSTACK_SECRET_KEY=sk_...   (card payments; server only, never expose)
+     PAYSTACK_CURRENCY=NGN        (currency your Paystack account settles in)
+   Optional: order emails (receipts). Create a mailbox in cPanel -> Email
+   Accounts, then add:
+     MAIL_FROM=orders@yourdomain.com
+     SMTP_HOST=mail.yourdomain.com
+     SMTP_PORT=465
+     SMTP_USER=orders@yourdomain.com
+     SMTP_PASS=<mailbox password>
+   Without these the store runs normally and simply sends no email.
    chmod 600 .env
 4. Restart the application, then sign in at https://yourdomain/#/admin
 
@@ -105,6 +117,14 @@ def copy_backend():
         src = os.path.join(ROOT, doc)
         if os.path.isfile(src):
             shutil.copy2(src, os.path.join(STAGE, doc))
+    # Helper scripts referenced by the guide (read-only, no secrets).
+    scripts_dir = os.path.join(STAGE, "scripts")
+    os.makedirs(scripts_dir, exist_ok=True)
+    for name in ("check-paystack.py",):
+        src = os.path.join(ROOT, "scripts", name)
+        if os.path.isfile(src):
+            shutil.copy2(src, os.path.join(scripts_dir, name))
+
     with open(os.path.join(STAGE, "README-DEPLOY.txt"), "w", encoding="utf-8") as f:
         f.write(README)
 
@@ -214,6 +234,8 @@ def verify(count):
         problems.append("built index.html missing")
     if not any(n.endswith("/backend/requirements.txt") for n in names):
         problems.append("requirements.txt missing")
+    if not any(n.endswith("/scripts/check-paystack.py") for n in names):
+        problems.append("scripts/check-paystack.py missing")
     for p in problems:
         print(f"[verify] FAIL: {p}")
     if problems:

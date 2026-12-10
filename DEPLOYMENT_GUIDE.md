@@ -174,9 +174,13 @@ chmod 600 ~/sleekculture/.env
 | --- | --- |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Read **only on first boot** to create the admin. Afterwards change it in Admin → Settings. |
 | `COOKIE_SECURE` | `1` — **only after HTTPS works** (step 7). With `1` over plain HTTP, sign-in silently fails. |
+| `CURRENCY` rates | Fetched automatically from a public rate feed and cached for an hour; no key needed. With no outbound network the store falls back to bundled rates rather than breaking. |
 | `DATA_DIR` | Leave unset → `/home/USER/sleekculture/data`. Persistent across restarts; this is your whole datastore. |
 | `PORT` | Ignored by Passenger; harmless. |
-| `PAYSTACK_SECRET_KEY` | Optional — `sk_test_…` to test card payments, `sk_live_…` when ready. |
+| `PAYSTACK_PUBLIC_KEY` | `pk_test_…` / `pk_live_…` from Paystack → Settings → API Keys. Safe in the browser; needed for the on-page card window. |
+| `PAYSTACK_SECRET_KEY` | `sk_test_…` / `sk_live_…`. Server-only — every payment is verified with it before an order is marked paid. Never expose it. |
+| `PAYSTACK_CURRENCY` | `NGN` for a Nigerian Paystack account. Customer totals are shown in their own currency and converted to this at payment time. |
+| `SMTP_*` / `MAIL_FROM` | Order emails. See section 12. Optional — with none set the store sends no email. |
 | `EXA_API_KEY` | Optional admin web search. |
 
 Make sure the app can write to `data/`:
@@ -287,7 +291,95 @@ server.
 
 ---
 
-## 11. After Hosting.com is verified
+## 11. Testing card payments
+
+Card payments stay switched off until both Paystack keys are in `.env`. Nothing
+breaks in the meantime — checkout simply offers bank transfer and pay on
+delivery only.
+
+1. Paystack dashboard → **Settings → API Keys & Webhooks** → copy the **test**
+   keys (`pk_test_…`, `sk_test_…`).
+2. Put them in `~/sleekculture/.env`:
+
+   ```bash
+   PAYSTACK_PUBLIC_KEY=pk_test_xxxxxxxx
+   PAYSTACK_SECRET_KEY=sk_test_xxxxxxxx
+   PAYSTACK_CURRENCY=NGN
+   ```
+
+   `chmod 600 .env`, then **RESTART** the application.
+3. Confirm the account and currency:
+
+   ```bash
+   source ~/virtualenv/sleekculture/3.12/bin/activate
+   python ~/sleekculture/scripts/check-paystack.py
+   ```
+
+   It prints the mode (TEST/LIVE), the balance per currency, and complains if
+   `PAYSTACK_CURRENCY` doesn't match what the account settles in.
+4. Open the site, add a product, go to checkout and choose **Debit / Credit
+   Card**. Pay with Paystack's test card:
+
+   | Scenario | Card | Details |
+   | --- | --- | --- |
+   | Success | `4084 0840 8408 4081` | CVV `408`, any future expiry |
+   | Declined | `4084 0800 0000 5408` | CVV `001` |
+   | PIN + OTP | `5060 6666 6666 6666 666` | CVV `123`, PIN `1234`, OTP `123456` |
+
+5. A successful payment must end on the order confirmation with payment status
+   **paid**, and the order must show as paid in Admin → Orders. A declined card
+   must leave the order **pending** with a visible error.
+
+Only when all of that passes, replace both keys with `pk_live_…`/`sk_live_…`,
+RESTART, and do one small real purchase to confirm.
+
+**Never** put the secret key in `frontend/`, in a git commit, or in a chat
+message. It belongs in `.env` on the server only.
+
+---
+
+## 12. Order emails (confirmations and receipts)
+
+The store sends two emails: an acknowledgement when an order is placed, and a
+receipt when payment is confirmed (either by Paystack verification or when you
+mark a bank-transfer order paid in Admin → Orders). Each is sent exactly once.
+
+With no mail settings the store still works and sends nothing — email is an
+optional layer, not a dependency.
+
+**Option A — your own mailbox (recommended on cPanel).** No third-party signup,
+no DNS records.
+
+1. cPanel → **Email Accounts** → create `orders@yourdomain.com`.
+2. Add to `.env`:
+
+   ```bash
+   MAIL_FROM=orders@yourdomain.com
+   MAIL_FROM_NAME=sleekculture
+   SMTP_HOST=mail.yourdomain.com
+   SMTP_PORT=465
+   SMTP_USER=orders@yourdomain.com
+   SMTP_PASS=<the mailbox password>
+   SMTP_SECURE=ssl          # use starttls with port 587 if 465 is blocked
+   MAIL_REPLY_TO=sleekculture.ng@gmail.com
+   ```
+
+3. RESTART the app.
+
+**Option B — Resend (if outbound SMTP is blocked).** Create a Resend account,
+verify the sending domain, then set `RESEND_API_KEY` and `MAIL_FROM` instead of
+the `SMTP_*` values.
+
+**Test it locally first.** Add `MAIL_PROVIDER=console` and place an order: the
+message is written to `data/mail-outbox/*.txt` instead of being sent, which
+proves the templates and the triggers without touching a mail server.
+
+Check `stderr.log` for `[mail] sent …` or `[mail] FAILED …` lines after a real
+order. A failure is logged and never blocks the sale.
+
+---
+
+## 13. After Hosting.com is verified
 
 1. Run the checklist in section 6 on the real domain, including a test order.
 2. Then, and only then, retire the old deployments (Vercel project, GitHub

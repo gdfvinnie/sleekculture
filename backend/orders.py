@@ -25,6 +25,7 @@ from flask import Blueprint, jsonify, request
 
 from admin_auth import require_admin
 from currency import SUPPORTED as SUPPORTED_CURRENCIES, rate_for, to_charge_amount
+from mailer import send_order_confirmation, send_payment_receipt
 from customer_auth import resolve_user
 from database import get_db, load_settings, row_to_product, utc_now
 
@@ -422,6 +423,9 @@ def place_order():
 
     row = db.execute("SELECT * FROM orders WHERE id = ?", (conn_row.lastrowid,)).fetchone()
     order = _order_to_json(row)
+    # Acknowledgement email. Sent on a background thread; a mail failure is
+    # logged and never affects the order the customer just placed.
+    send_order_confirmation(order)
     return jsonify(order), 201
 
 
@@ -582,8 +586,9 @@ def verify_payment(order_id):
             409,
         )
 
+    became_paid = False
     try:
-        db.execute(
+        cur = db.execute(
             """
             UPDATE orders
                SET payment_status = 'succeeded',
@@ -595,12 +600,17 @@ def verify_payment(order_id):
             """,
             (utc_now().isoformat(), reference, order_id),
         )
+        became_paid = cur.rowcount > 0
         db.commit()
     except Exception:
         # Unique index on paystack_reference: a duplicate notification lost the race.
         db.rollback()
     row = db.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
     order = _order_to_json(row)
+    # Exactly one receipt: only when this call is the one that flipped the
+    # order to paid (a duplicate notification updated no rows).
+    if became_paid:
+        send_payment_receipt(order)
     return jsonify({"verified": True, "order": order})
 
 
@@ -701,4 +711,9 @@ def admin_update_order(order_id):
     if row is None:
         return jsonify({"error": "Order not found."}), 404
     order = _order_to_json(row)
+    # Marking a bank-transfer order as paid is the moment the customer's money
+    # has landed, so that is when the receipt goes out (never twice).
+    was_paid = before is not None and before["payment_status"] in ("paid", "succeeded")
+    if row["payment_status"] in ("paid", "succeeded") and not was_paid:
+        send_payment_receipt(order)
     return jsonify(order)
